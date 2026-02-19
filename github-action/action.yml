@@ -1,0 +1,24 @@
+name: 'IntentFlow Timeline Check'
+description: 'Check that .intentflow/timeline.md was updated in the PR'
+
+inputs:
+  require-timeline:
+    description: 'Whether to require timeline updates (warn or fail)'
+    required: false
+    default: 'warn'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check timeline update
+      shell: bash
+      run: |
+        if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -q ".intentflow/timeline.md"; then
+          echo "✓ timeline.md was updated"
+        else
+          echo "⚠ .intentflow/timeline.md was not updated in this PR"
+          echo "Consider running: intentflow update timeline"
+          if [ "${{ inputs.require-timeline }}" = "fail" ]; then
+            exit 1
+          fi
+        fi
