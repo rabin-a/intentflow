@@ -31,6 +31,22 @@ brew tap rabin-a/tap
 brew install intentflow
 ```
 
+### Debian / Ubuntu (.deb)
+
+```sh
+# Download the .deb for your architecture from the latest release
+curl -LO https://github.com/rabin-a/intentflow/releases/latest/download/intentflow_0.2.0-1_amd64.deb
+sudo dpkg -i intentflow_0.2.0-1_amd64.deb
+```
+
+### Fedora / RHEL (.rpm)
+
+```sh
+# Download the .rpm for your architecture from the latest release
+curl -LO https://github.com/rabin-a/intentflow/releases/latest/download/intentflow-0.2.0-1.x86_64.rpm
+sudo rpm -i intentflow-0.2.0-1.x86_64.rpm
+```
+
 ### From source (requires Rust)
 
 ```sh

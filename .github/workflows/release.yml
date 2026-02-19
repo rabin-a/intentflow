@@ -80,6 +80,34 @@ jobs:
           name: ${{ matrix.target }}
           path: ${{ env.ASSET }}
 
+      - name: Install packaging tools
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+          cargo binstall -y cargo-deb cargo-generate-rpm
+
+      - name: Build .deb package
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-unknown-linux-gnu'
+        run: cargo deb --no-build --target ${{ matrix.target }}
+
+      - name: Build .rpm package
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-unknown-linux-gnu'
+        run: cargo generate-rpm --target ${{ matrix.target }}
+
+      - name: Upload .deb artifact
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-unknown-linux-gnu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-deb
+          path: target/${{ matrix.target }}/debian/*.deb
+
+      - name: Upload .rpm artifact
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-unknown-linux-gnu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-rpm
+          path: target/generate-rpm/*.rpm
+
   release:
     name: Create Release
     needs: build
@@ -96,7 +124,9 @@ jobs:
         run: |
           cd artifacts
           find . -name '*.tar.gz' -exec mv {} . \;
-          sha256sum *.tar.gz > SHA256SUMS.txt
+          find . -name '*.deb' -exec mv {} . \;
+          find . -name '*.rpm' -exec mv {} . \;
+          sha256sum *.tar.gz *.deb *.rpm > SHA256SUMS.txt
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -104,12 +134,16 @@ jobs:
           generate_release_notes: true
           files: |
             artifacts/*.tar.gz
+            artifacts/*.deb
+            artifacts/*.rpm
             artifacts/SHA256SUMS.txt
 
   homebrew:
     name: Update Homebrew Formula
     needs: release
     runs-on: ubuntu-latest
+    if: github.repository == 'rabin-a/intentflow'
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
