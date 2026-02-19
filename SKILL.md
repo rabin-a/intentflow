@@ -2,6 +2,15 @@
 
 IntentFlow is a shared memory layer for project intent. It stores vision, architecture, timeline, current state, known issues, and per-file intent documents in `.intentflow/` at the project root.
 
+## Installation
+
+```sh
+brew tap rabin-a/tap
+brew install intentflow
+```
+
+Or download binaries from [Releases](https://github.com/rabin-a/intentflow/releases).
+
 ## When to use
 
 - **Before writing code:** Read the project intent to understand purpose, architecture, and constraints.
@@ -66,6 +75,17 @@ intentflow validate
 # Git hook management
 intentflow hook install
 intentflow hook uninstall
+
+# Install skill into AI agent config files (CLAUDE.md, .cursorrules, etc.)
+intentflow skill install
+intentflow skill install --only claude   # only a specific tool
+intentflow skill uninstall
+
+# Scan project and generate file-intent stubs for all source files
+intentflow scan
+intentflow scan --ext rs,ts,py           # only specific extensions
+intentflow scan --force                  # overwrite existing stubs
+intentflow scan src/                     # scan specific paths
 ```
 
 ## Typical agent workflow

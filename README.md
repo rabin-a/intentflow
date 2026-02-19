@@ -24,6 +24,13 @@ Both humans and AI agents can read and write these documents, creating a shared 
 
 ## Installation
 
+### Homebrew (macOS)
+
+```sh
+brew tap rabin-a/tap
+brew install intentflow
+```
+
 ### From source (requires Rust)
 
 ```sh
@@ -69,6 +76,9 @@ intentflow status
 | `intentflow hook install` | Install git pre-commit hook |
 | `intentflow hook uninstall` | Remove git pre-commit hook |
 | `intentflow validate` | Check `.intentflow/` structure and content |
+| `intentflow skill install` | Install skill into AI agent config files |
+| `intentflow skill uninstall` | Remove skill from AI agent config files |
+| `intentflow scan` | Generate file-intent stubs for all source files |
 
 ### Machine-friendly (for AI agents)
 

@@ -96,6 +96,39 @@ enum Commands {
 
     /// Validate .intentflow/ structure and content
     Validate,
+
+    /// Install/uninstall intentflow skill into AI agent config files
+    Skill {
+        #[command(subcommand)]
+        action: SkillAction,
+    },
+
+    /// Scan project and generate file-intent stubs for source files
+    Scan {
+        /// Specific paths to scan (default: project root)
+        #[arg(trailing_var_arg = true)]
+        paths: Vec<String>,
+
+        /// File extensions to include (comma-separated, e.g. rs,ts,py)
+        #[arg(long)]
+        ext: Option<String>,
+
+        /// Overwrite existing file-intent stubs
+        #[arg(long)]
+        force: bool,
+    },
+}
+
+#[derive(Subcommand)]
+enum SkillAction {
+    /// Install skill into AI agent config files
+    Install {
+        /// Only install for a specific tool (claude, cursor, copilot, aider)
+        #[arg(long)]
+        only: Option<String>,
+    },
+    /// Remove skill content from AI agent config files
+    Uninstall,
 }
 
 #[derive(Subcommand)]
@@ -151,6 +184,11 @@ fn main() {
         Commands::UpdateArchitecture { patch } => commands::architecture::update(&patch),
         Commands::AppendTimeline { entry } => commands::append_timeline::run(&entry),
         Commands::Validate => commands::validate::run(),
+        Commands::Skill { action } => match action {
+            SkillAction::Install { only } => commands::skill::install(only.as_deref()),
+            SkillAction::Uninstall => commands::skill::uninstall(),
+        },
+        Commands::Scan { paths, ext, force } => commands::scan::run(&paths, ext.as_deref(), force),
     };
 
     if let Err(e) = result {
