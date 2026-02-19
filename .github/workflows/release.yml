@@ -106,7 +106,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}-rpm
-          path: target/generate-rpm/*.rpm
+          path: target/${{ matrix.target }}/generate-rpm/*.rpm
 
   release:
     name: Create Release
@@ -126,7 +126,7 @@ jobs:
           find . -name '*.tar.gz' -exec mv {} . \;
           find . -name '*.deb' -exec mv {} . \;
           find . -name '*.rpm' -exec mv {} . \;
-          sha256sum *.tar.gz *.deb *.rpm > SHA256SUMS.txt
+          sha256sum *.tar.gz *.deb *.rpm 2>/dev/null > SHA256SUMS.txt || sha256sum *.tar.gz > SHA256SUMS.txt
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
